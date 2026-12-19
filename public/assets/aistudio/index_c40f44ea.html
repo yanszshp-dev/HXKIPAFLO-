@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ryuichi UI - Global Chat Fullscreen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: #0a0a0a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ====== CONTAINER FULL SCREEN ====== */
+    .phone-frame {
+      width: 100%;
+      min-height: 100dvh;
+      max-width: 100%;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border-radius: 0;
+      box-shadow: none;
+      border: none;
+      padding-bottom: 40px;
+      scroll-behavior: smooth;
+      background: transparent;
+    }
+
+    .phone-frame::-webkit-scrollbar {
+      display: none;
+    }
+    .phone-frame {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ====== BACKGROUND GAMBAR img/background.png ====== */
+    .bg-art {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: url('img/background.png');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    .bg-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    /* ====== TOP NAV ====== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-left i {
+      font-size: 20px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-left i:active {
+      transform: scale(0.85);
+    }
+
+    .toggle-bg {
+      width: 40px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .toggle-bg:active {
+      transform: scale(0.9);
+    }
+
+    .toggle-circle {
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .logo-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: 10px;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border: 2px solid rgba(255,255,255,0.85);
+      border-radius: 9px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .logo-text {
+      font-size: 8.5px;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-top: 2px;
+      color: #fff;
+    }
+
+    .ig-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ig-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ====================================================
+       OVERLAY & SIDEBAR 2-LEVEL (TRANSPARAN)
+       ==================================================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100dvh;
+      z-index: 100;
+      display: flex;
+      transform: translateX(-105%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .sidebar-wrapper.active {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .icon-rail {
+      width: 68px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 16px;
+    }
+
+    .rail-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 16px;
+      color: #fff;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .rail-item {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 17px;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .rail-item.active,
+    .rail-item:active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      transform: scale(0.92);
+    }
+
+    .rail-spacer {
+      margin-top: auto;
+    }
+
+    .rail-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      width: 70%;
+    }
+
+    .rail-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255,255,255,0.75);
+      cursor: pointer;
+    }
+
+    .submenu-panel {
+      width: 240px;
+      max-width: 68vw;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .submenu-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .panel-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .panel-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 13px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .panel-close:active {
+      transform: scale(0.85);
+    }
+
+    .submenu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .submenu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+    }
+
+    .submenu-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .submenu-item i {
+      font-size: 14px;
+      width: 18px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .submenu-item:hover,
+    .submenu-item:active,
+    .submenu-item.selected {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      transform: scale(0.97);
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .panel-user-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .user-details {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .user-details img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255,255,255,0.75);
+      flex-shrink: 0;
+    }
+
+    .user-text {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .user-text h4 {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-text p {
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-icon {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .logout-icon:active {
+      transform: scale(0.85);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ====== CONTENT ====== */
+    .content {
+      position: relative;
+      z-index: 2;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ====================================================
+       LIQUID GLASS CARD (TRANSPARAN MURNI)
+       ==================================================== */
+    .glass-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-top: 1px solid rgba(255, 255, 255, 0.5);
+      border-left: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.16s ease,
+                  background 0.16s ease,
+                  border-color 0.16s ease;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .glass-card:active,
+    .glass-card.pressed {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.28);
+    }
+
+    .press-effect {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .press-effect .ripple-layer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .press-effect:active .ripple-layer {
+      animation: ripple 0.55s ease-out;
+    }
+
+    @keyframes ripple {
+      0% { width: 0; height: 0; opacity: 0.85; }
+      100% { width: 450px; height: 450px; opacity: 0; }
+    }
+
+    /* 1. Global Chat */
+    .global-chat-card {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gc-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .gc-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .gc-text h3 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .gc-text p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.35;
+      max-width: 260px;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    }
+
+    .gc-arrow {
+      font-size: 15px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 2. Profile Card */
+    .profile-card {
+      padding: 18px;
+      position: relative;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .profile-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .profile-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .verified-badge {
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255,255,255,0.45);
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .profile-bottom {
+      position: relative;
+      z-index: 2;
+      margin-top: 30px;
+    }
+
+    .status-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 82px;
+      cursor: pointer;
+    }
+
+    .plus-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      font-weight: 300;
+      color: #fff;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+    }
+
+    .status-btn:active .plus-circle {
+      transform: scale(0.86);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .status-label {
+      font-size: 10px;
+      color: #fff;
+      margin-top: 8px;
+      font-weight: 400;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    /* 3. Other Actions */
+    .other-actions {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .other-actions i {
+      font-size: 15px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .other-actions span {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    /* 4. Two Column Action Cards */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .action-card {
+      padding: 15px 14px;
+      min-height: 135px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .action-card-header {
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 2;
+    }
+
+    .action-card-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .action-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 17px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .action-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    .action-card-footer {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Pagination Dots */
+    .dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+    }
+
+    .dot.active {
+      width: 14px;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    /* 5. Jadwal Sholat */
+    .jadwal-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .jadwal-header i {
+      font-size: 16px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .jadwal-header span {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .jadwal-card {
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kota-info {
+      position: relative;
+      z-index: 2;
+    }
+
+    .kota-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .kota-info p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+    }
+
+    .cari-kota {
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255,255,255,0.4);
+      font-size: 11px;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .cari-kota:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ====================================================
+       HALAMAN GLOBAL CHAT FULLSCREEN
+       ==================================================== */
+    .chat-page {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .chat-page.active {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .chat-page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .chat-back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 16px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .chat-back-btn:active {
+      transform: scale(0.86);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .chat-page-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+
+    .chat-page-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-page-messages::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chat-page-messages .chat-bubble {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      color: #fff;
+      width: fit-content;
+      max-width: 80%;
+      backdrop-filter: blur(8px);
+    }
+
+    .chat-page-messages .chat-bubble.self {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .chat-page-footer {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .chat-page-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .chat-page-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .chat-page-input:focus {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .chat-page-send {
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .chat-page-send:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.3);
+    }
+    /* ====================================================
+       STORE & ADMIN PAGE
+       ==================================================== */
+    .sub-page {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .sub-page.active { transform: translateX(0); pointer-events: auto; }
+
+    .sub-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .sub-body::-webkit-scrollbar { display: none; }
+
+    .tab-bar { display: flex; gap: 8px; }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.8);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .tab-btn.active { background: rgba(255,255,255,0.22); color: #fff; border-color: rgba(255,255,255,0.7); }
+    .tab-btn:active { transform: scale(0.94); }
+
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    .role-badge-now {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-badge-now select {
+      background: rgba(0,0,0,0.4);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      font-size: 10.5px;
+      padding: 3px 6px;
+    }
+
+    .role-card { padding: 14px 16px; cursor: default; }
+    .role-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .role-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .role-price { font-size: 13px; font-weight: 700; }
+    .role-benefits { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .role-benefits li { font-size: 11px; color: rgba(255,255,255,0.88); display: flex; gap: 7px; align-items: flex-start; }
+    .role-benefits li i { font-size: 10px; margin-top: 3px; }
+    .role-benefits li.no { opacity: .5; }
+
+    .btn-glass {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .btn-glass:active { transform: scale(0.95); background: rgba(255,255,255,0.3); }
+    .btn-glass:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .tag-small {
+      font-size: 9.5px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.1);
+      font-weight: 600;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; color: rgba(255,255,255,0.85); }
+    .field input, .field select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .field select option { color: #000; }
+    .field input:focus, .field select:focus { border-color: #fff; background: rgba(255,255,255,0.14); }
+
+    .api-box {
+      font-family: monospace;
+      font-size: 11px;
+      word-break: break-all;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.35);
+      border: 1px dashed rgba(255,255,255,0.4);
+      margin-bottom: 10px;
+    }
+
+    .acc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 12px;
+    }
+    .acc-item small { color: rgba(255,255,255,0.7); font-size: 10px; }
+    .empty-note { font-size: 11px; color: rgba(255,255,255,0.7); text-align: center; padding: 8px; }
+    .section-title { font-size: 12px; font-weight: 700; letter-spacing: .6px; }
+
+    /* Checkout sheet */
+    .sheet-wrap {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    }
+    .sheet-wrap.active { opacity: 1; pointer-events: auto; }
+    .sheet {
+      width: 100%; max-width: 520px;
+      background: rgba(30,30,30,0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+      transform: translateY(100%);
+      transition: transform .3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .sheet-wrap.active .sheet { transform: translateY(0); }
+    .sheet h3 { font-size: 15px; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 12px; }
+    .sum-row.total { font-weight: 700; font-size: 14px; border-top: 1px solid rgba(255,255,255,0.25); padding-top: 8px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; z-index: 400;
+      transform: translate(-50%, 30px);
+      background: rgba(255,255,255,0.95); color: #111;
+      padding: 10px 16px; border-radius: 14px;
+      font-size: 12px; font-weight: 600;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ====== LOGIN ====== */
+    body.logged-out .phone-frame { display: none; }
+    .login-page {
+      position: fixed; inset: 0; z-index: 500;
+      display: none; align-items: center; justify-content: center;
+      overflow-y: auto; padding: 18px;
+      background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.6)), url('img/background.png') center/cover no-repeat, #0a0a0a;
+    }
+    body.logged-out .login-page { display: flex; }
+    .login-inner { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; margin: auto; }
+    .login-banner {
+      width: 100%; height: auto; max-height: 220px; object-fit: cover;
+      border-radius: 20px; border: 1px solid rgba(255,255,255,.35);
+      box-shadow: 0 8px 32px rgba(0,0,0,.35); display: block;
+    }
+    .login-card { padding: 16px 18px 18px; }
+    .login-tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; margin-bottom: 14px; border-radius: 12px;
+      background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.7);
+      font-size: 12px; font-weight: 700; letter-spacing: .8px;
+    }
+    .pass-wrap { position: relative; display: flex; }
+    .pass-wrap input { flex: 1; padding-right: 38px; }
+    .pass-wrap i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: rgba(255,255,255,.8); cursor: pointer; }
+    .login-error { min-height: 18px; font-size: 11px; color: #ffb4b4; margin: 4px 0 8px; }
+
+    /* ====== JADWAL SHOLAT ====== */
+    .jadwal-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+    .jadwal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cari-kota { cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .next-prayer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 14px; font-size: 12px;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.5);
+    }
+    .next-prayer b { font-size: 15px; font-variant-numeric: tabular-nums; }
+    .prayer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .prayer-item {
+      padding: 9px 6px; border-radius: 12px; text-align: center;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.22);
+    }
+    .prayer-item small { display: block; font-size: 10px; color: rgba(255,255,255,.8); }
+    .prayer-item b { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .prayer-item.next { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.8); }
+    .prayer-item.minor { opacity: .75; }
+    .prayer-error { font-size: 11px; color: #ffb4b4; text-align: center; }
+    .city-results { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 45dvh; }
+    .city-item {
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; cursor: pointer;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2);
+    }
+    .city-item:active { background: rgba(255,255,255,.2); }
+
+    /* ====== v3: sidebar baru, admin, akun, dll ====== */
+    .toast { z-index: 600; }
+    .rail-item { position: relative; }
+    .rail-badge {
+      position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 8px; background: #fff; color: #111; font-size: 9px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .field textarea {
+      padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 12.5px; outline: none;
+      resize: vertical; font-family: inherit; line-height: 1.4;
+    }
+    .field textarea:focus { border-color: #fff; background: rgba(255,255,255,0.14); }
+    .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,0.5); }
+    .field input[type="date"] { color-scheme: dark; }
+    .hint { font-size: 10.5px; color: rgba(255,255,255,0.75); margin-bottom: 12px; line-height: 1.4; }
+    .list-col { display: flex; flex-direction: column; gap: 8px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .stat-tile {
+      padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .stat-tile.tap { cursor: pointer; text-align: center; }
+    .stat-tile.tap:active { background: rgba(255,255,255,0.2); }
+    .stat-tile b { display: block; font-size: 22px; font-weight: 700; line-height: 1.15; }
+    .stat-tile small { font-size: 10.5px; color: rgba(255,255,255,0.8); }
+    .chip {
+      display: inline-block; font-size: 9.5px; font-weight: 600; padding: 3px 9px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.1); white-space: nowrap;
+    }
+    .chip.ok { border-color: rgba(140,230,170,.8); color: #a8f0c0; }
+    .chip.warn { border-color: rgba(255,210,120,.85); color: #ffdca0; }
+    .chip.bad { border-color: rgba(255,140,140,.85); color: #ffb4b4; }
+    .btn-mini {
+      padding: 5px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .btn-mini:active { transform: scale(0.93); }
+    .btn-mini.danger { border-color: rgba(255,140,140,.8); color: #ffb4b4; }
+    .acc-item.acc-col { flex-direction: column; align-items: stretch; gap: 6px; }
+    .acc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .acc-meta small { color: rgba(255,255,255,0.75); font-size: 10px; }
+    .acc-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .filter-row { display: flex; gap: 8px; }
+    .filter-row .field { flex: 1; min-width: 0; }
+    .kv-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.14); font-size: 12px;
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-row > span:first-child { color: rgba(255,255,255,0.75); }
+    .kv-row > span:last-child { text-align: right; }
+    .pass-form { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 12px; }
+    .prof-head { display: flex; align-items: center; gap: 14px; }
+    .avatar-lg {
+      width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.75); background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700;
+    }
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .subtab {
+      padding: 6px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); font-size: 11px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .subtab.active { background: rgba(255,255,255,0.22); color: #fff; border-color: rgba(255,255,255,0.7); }
+    .status-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.2); margin-top: 8px;
+    }
+    .status-item p { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+    .status-item small { font-size: 10px; color: rgba(255,255,255,0.7); }
+    .status-foot { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 10px; }
+    .status-foot small { font-size: 10px; color: rgba(255,255,255,0.7); }
+    .perm-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.22);
+    }
+    .perm-ico {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; display: flex;
+      align-items: center; justify-content: center; font-size: 16px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.35);
+    }
+    .perm-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; }
+    .perm-txt small { font-size: 10px; color: rgba(255,255,255,0.7); }
+    .perm-act { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .perm-note { font-size: 9px; color: rgba(255,255,255,0.65); max-width: 110px; text-align: right; }
+    .social-card {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
+    }
+    .social-card > i:first-child { font-size: 22px; width: 28px; text-align: center; }
+    .social-card span { flex: 1; }
+    .social-card .go { font-size: 12px; opacity: .7; }
+    .social-card small { font-size: 10px; opacity: .7; font-weight: 400; }
+    a.social-card:active { background: rgba(255,255,255,0.2); }
+    .social-card.off { opacity: .55; }
+    .account-mini {
+      padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.25); font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .account-mini small { font-size: 10px; color: rgba(255,255,255,0.75); }
+    .account-mini .tag-small { align-self: flex-start; }
+    .notif-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,0.85); padding: 0 2px 4px; }
+    .notif-item {
+      display: flex; gap: 10px; padding: 10px; border-radius: 12px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .notif-item.unread { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.5); }
+    .notif-ico {
+      width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex;
+      align-items: center; justify-content: center; font-size: 13px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.35);
+    }
+    .notif-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .notif-txt b { font-size: 12px; }
+    .notif-txt p { font-size: 11px; color: rgba(255,255,255,0.88); line-height: 1.35; overflow-wrap: anywhere; }
+    .notif-txt small { font-size: 9.5px; color: rgba(255,255,255,0.65); }
+    .notif-link { align-self: flex-start; margin-top: 4px; font-size: 10.5px; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,0.6); padding: 3px 10px; border-radius: 10px; text-decoration: none; }
+    .chat-page-messages .chat-bubble { overflow-wrap: anywhere; }
+    .bubble-del {
+      margin-left: 10px; background: none; border: none; color: rgba(255,255,255,0.7);
+      cursor: pointer; font-size: 11px; padding: 2px 4px;
+    }
+    .bubble-del:active { color: #ffb4b4; transform: scale(0.85); }
+  </style>
+</head>
+<body class="logged-out">
+
+  <div class="phone-frame">
+    <!-- Background dari img/background.png -->
+    <div class="bg-art"></div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ============================================
+         TWO-LEVEL RAIL SIDEBAR
+         ============================================ -->
+    <div class="sidebar-wrapper" id="sidebarWrapper">
+      <div class="icon-rail">
+        <div class="rail-logo">
+          <i class="fa-solid fa-dragon"></i>
+        </div>
+
+        <div class="rail-item active" data-key="dashboard" title="Dashboard" onclick="selectRail('dashboard', this)">
+          <i class="fa-solid fa-house"></i>
+        </div>
+        <div class="rail-item" data-key="tools" title="Tools" onclick="selectRail('tools', this)">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+        </div>
+        <div class="rail-item" data-key="cs" title="Customer Service" onclick="selectRail('cs', this)">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div class="rail-item" data-key="notif" title="Notifikasi" onclick="selectRail('notif', this)">
+          <i class="fa-solid fa-bell"></i>
+          <span class="rail-badge" id="railNotifBadge" style="display:none;">0</span>
+        </div>
+        <div class="rail-item" id="railAdmin" data-admin="1" title="Admin Panel" style="display:none;" onclick="selectRail('admin', this)">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div class="rail-item" data-key="account" title="User Account" onclick="selectRail('account', this)">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+
+        <div class="rail-spacer"></div>
+
+        <div class="rail-bottom">
+          <div class="rail-item" title="Global Chat" onclick="openChatFromRail()">
+            <i class="fa-regular fa-comments"></i>
+          </div>
+          <div class="rail-item" onclick="closeSidebars()">
+            <i class="fa-solid fa-toggle-off"></i>
+          </div>
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User" class="rail-avatar">
+        </div>
+      </div>
+
+      <div class="submenu-panel">
+        <div class="panel-header">
+          <h3 id="panelTitle">Dashboard</h3>
+          <div class="panel-close" onclick="closeSidebars()">
+            <i class="fa-solid fa-xmark"></i>
+          </div>
+        </div>
+
+        <div class="submenu-list" id="submenuList"></div>
+
+        <div class="panel-user-footer">
+          <div class="user-details">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="Avatar">
+            <div class="user-text">
+              <h4 id="sidebarName">-</h4>
+              <p id="sidebarRole">-</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-right-from-bracket logout-icon" title="Keluar" onclick="logout()"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN GLOBAL CHAT FULLSCREEN
+         ============================================ -->
+    <div class="chat-page" id="chatPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeChatPage()">
+          <i class="fa-solid fa-arrow-left"></i>
+        </div>
+        <h2>Global Chat</h2>
+      </div>
+
+      <div class="chat-page-messages" id="chatPageMessages"></div>
+
+      <div class="chat-page-footer">
+        <input type="text" id="chatPageInput" class="chat-page-input" placeholder="Tulis pesan global..." maxlength="500" autocomplete="off">
+        <button class="chat-page-send" onclick="sendChatPage()">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN HUNTER STORE
+         ============================================ -->
+    <div class="sub-page" id="storePage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('storePage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>Hunter Store</h2>
+      </div>
+
+      <div class="sub-body">
+        <div class="role-badge-now">
+          <span>Role kamu: <b id="storeRoleNow">Developer</b></span>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tabUpgrade" onclick="switchTab('tabUpgrade', this)">Upgrade Role</button>
+          <button class="tab-btn" data-tab="tabAkun" onclick="switchTab('tabAkun', this)">Beli Akun</button>
+        </div>
+
+        <!-- TAB UPGRADE -->
+        <div class="tab-pane active" id="tabUpgrade">
+          <div id="upgradeRoleList" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+          <div class="glass-card role-card" style="cursor:default;">
+            <div class="role-card-head">
+              <span class="role-name"><i class="fa-solid fa-key"></i> API Key Tanam</span>
+              <span class="role-price">Rp 15.000</span>
+            </div>
+            <ul class="role-benefits">
+              <li><i class="fa-solid fa-check"></i> Khusus role yang belum dapat API Key Tanam (Reseller &amp; Member)</li>
+              <li><i class="fa-solid fa-check"></i> Owner &amp; Developer sudah termasuk gratis</li>
+            </ul>
+            <div id="apiKeyArea"></div>
+          </div>
+        </div>
+
+        <!-- TAB BELI AKUN -->
+        <div class="tab-pane" id="tabAkun">
+          <div class="glass-card role-card" style="cursor:default;">
+            <div class="section-title" style="margin-bottom:10px;">BELI AKUN BARU</div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Pilih role akun</label>
+              <select id="buyAccRole" onchange="updateBuyPrice()">
+                <option value="member">Member — Rp 15.000</option>
+                <option value="reseller">Reseller — Rp 30.000</option>
+                <option value="owner">Owner — Rp 50.000</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Username</label>
+              <input type="text" id="buyAccUser" placeholder="contoh: zalganteng" autocomplete="off">
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Password</label>
+              <input type="password" id="buyAccPass" placeholder="minimal 6 karakter" autocomplete="new-password">
+            </div>
+            <button class="btn-glass" onclick="startBuyAccount()">
+              Beli Akun — <span id="buyAccPrice">Rp 15.000</span>
+            </button>
+          </div>
+          <div class="section-title">AKUN YANG KAMU BELI</div>
+          <div id="buyAccList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="empty-note">Role Developer tidak dijual.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN ADMIN PANEL
+         ============================================ -->
+    <div class="sub-page" id="adminPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('adminPage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>Admin Panel</h2>
+      </div>
+      <div class="sub-body">
+        <div class="stat-grid" id="adminStats"></div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" id="adminTabBtn-create" onclick="adminTab('create')">Buat Akun</button>
+          <button class="tab-btn" id="adminTabBtn-list" onclick="adminTab('list')">Daftar Akun</button>
+          <button class="tab-btn" id="adminTabBtn-notif" style="display:none;" onclick="adminTab('notif')">Notifikasi</button>
+        </div>
+
+        <div class="tab-pane active" id="adminPane-create">
+          <div class="glass-card role-card" style="cursor:default;">
+            <div class="section-title" style="margin-bottom:4px;">BUAT AKUN BARU</div>
+            <p class="hint" id="adminHint"></p>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Role akun</label>
+              <select id="adminNewRole"></select>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Username</label>
+              <input type="text" id="adminNewUser" placeholder="username" autocomplete="off" autocapitalize="none">
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Password</label>
+              <input type="password" id="adminNewPass" placeholder="minimal 6 karakter" autocomplete="new-password">
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Masa expired (wajib)</label>
+              <select id="adminExpire" onchange="toggleExpireDate()">
+                <option value="" disabled selected>Pilih masa aktif...</option>
+                <option value="1">1 hari</option>
+                <option value="3">3 hari</option>
+                <option value="7">7 hari</option>
+                <option value="14">14 hari</option>
+                <option value="30">30 hari</option>
+                <option value="90">90 hari</option>
+                <option value="180">180 hari</option>
+                <option value="365">365 hari</option>
+                <option value="custom">Pilih tanggal sendiri...</option>
+              </select>
+            </div>
+            <div class="field" id="adminExpireDateWrap" style="display:none;margin-bottom:10px;">
+              <label>Aktif sampai (akhir hari itu)</label>
+              <input type="date" id="adminExpireDate">
+            </div>
+            <button class="btn-glass" onclick="createAccount()">Buat Akun</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="adminPane-list">
+          <div class="filter-row">
+            <div class="field"><input type="text" id="adminSearch" placeholder="Cari username..." oninput="renderAdminList()" autocomplete="off"></div>
+            <div class="field">
+              <select id="adminRoleFilter" onchange="renderAdminList()">
+                <option value="">Semua role</option>
+                <option value="developer">Developer</option>
+                <option value="owner">Owner</option>
+                <option value="reseller">Reseller</option>
+                <option value="member">Member</option>
+              </select>
+            </div>
+          </div>
+          <div id="adminAccList" class="list-col"></div>
+        </div>
+
+        <div class="tab-pane" id="adminPane-notif">
+          <div class="glass-card role-card" style="cursor:default;">
+            <div class="section-title" style="margin-bottom:4px;">KIRIM NOTIFIKASI</div>
+            <p class="hint">Tampil di tab Notifikasi untuk semua akun di perangkat ini.</p>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Jenis</label>
+              <select id="notifType"><option value="apk">APK baru</option><option value="info">Pengumuman</option></select>
+            </div>
+            <div class="field" style="margin-bottom:10px;"><label>Judul</label><input type="text" id="notifTitle" maxlength="80" placeholder="contoh: Hunter v1.2 sudah rilis"></div>
+            <div class="field" style="margin-bottom:10px;"><label>Isi pesan</label><textarea id="notifBody" rows="3" maxlength="300" placeholder="Isi pesan..."></textarea></div>
+            <div class="field" style="margin-bottom:12px;"><label>Link unduh (opsional)</label><input type="text" id="notifUrl" placeholder="https://..." autocomplete="off"></div>
+            <button class="btn-glass" onclick="publishNotif()">Kirim Notifikasi</button>
+          </div>
+          <div class="section-title">NOTIFIKASI TERKIRIM</div>
+          <div id="adminNotifList" class="list-col"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN ADD STATUS
+         ============================================ -->
+    <div class="sub-page" id="statusPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('statusPage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>Add Status</h2>
+      </div>
+      <div class="sub-body">
+        <div class="glass-card role-card" style="cursor:default;">
+          <div class="section-title" style="margin-bottom:10px;">STATUS BARU</div>
+          <div class="field">
+            <textarea id="statusInput" rows="4" maxlength="280" placeholder="Apa yang sedang kamu pikirkan?"></textarea>
+          </div>
+          <div class="status-foot"><small id="statusCount">0/280</small><button class="btn-mini" onclick="postStatus()">Posting</button></div>
+        </div>
+        <div class="section-title">STATUS SAYA</div>
+        <div id="statusList" class="list-col"></div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN PERMISSION / IZIN
+         ============================================ -->
+    <div class="sub-page" id="permPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('permPage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>Permission</h2>
+      </div>
+      <div class="sub-body">
+        <p class="hint">Izin yang diminta browser untuk aplikasi ini. Izin yang sudah ditolak harus diubah lewat pengaturan situs di browser.</p>
+        <div id="permList" class="list-col"></div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN SANDBOX
+         ============================================ -->
+    <div class="sub-page" id="sandboxPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('sandboxPage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>Sandbox</h2>
+      </div>
+      <div class="sub-body">
+        <div class="glass-card role-card" style="cursor:default;">
+          <div class="section-title" style="margin-bottom:4px;">LAPORKAN BUG / KIRIM PESAN</div>
+          <p class="hint">Pesan kamu akan dikirim ke email admin.</p>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Kategori</label>
+            <select id="sbxCategory"><option>Bug</option><option>Saran fitur</option><option>Lainnya</option></select>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label>Pesan</label>
+            <textarea id="sbxMessage" rows="7" maxlength="1500" placeholder="Jelaskan bug atau pesan kamu sedetail mungkin..."></textarea>
+          </div>
+          <div class="status-foot"><small id="sbxCount">0/1500</small></div>
+          <button class="btn-glass" id="sbxBtn" onclick="sendSandbox()">Kirim</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN MEDIA SOSIAL
+         ============================================ -->
+    <div class="sub-page" id="socialPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('socialPage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>Media Sosial</h2>
+      </div>
+      <div class="sub-body">
+        <div id="socialList" class="list-col"></div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         HALAMAN USER ACCOUNT
+         ============================================ -->
+    <div class="sub-page" id="accountPage">
+      <div class="chat-page-header">
+        <div class="chat-back-btn" onclick="closeSubPage('accountPage')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h2>User Account</h2>
+      </div>
+      <div class="sub-body" id="accountBody"></div>
+    </div>
+
+    <!-- Checkout Sheet -->
+    <div class="sheet-wrap" id="checkoutWrap" onclick="if(event.target===this)closeCheckout()">
+      <div class="sheet">
+        <h3>Konfirmasi Pembelian</h3>
+        <div class="sum-row"><span id="coItem">-</span><span id="coPrice">-</span></div>
+        <div class="sum-row total"><span>Total</span><span id="coTotal">-</span></div>
+        <button class="btn-glass" onclick="confirmCheckout()">Bayar Sekarang</button>
+        <button class="btn-glass" style="background:transparent;" onclick="closeCheckout()">Batal</button>
+      </div>
+    </div>
+
+    <!-- Cari kota -->
+    <div class="sheet-wrap" id="cityWrap" onclick="if(event.target===this)closeCitySheet()">
+      <div class="sheet" style="max-height:80dvh;">
+        <h3>Cari Kota / Kabupaten</h3>
+        <div class="field">
+          <input type="text" id="citySearch" placeholder="contoh: bengkulu, padang, jakarta" autocomplete="off">
+        </div>
+        <div id="cityResults" class="city-results"><div class="empty-note">Ketik minimal 3 huruf.</div></div>
+        <button class="btn-glass" style="background:transparent;" onclick="closeCitySheet()">Tutup</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Top Nav -->
+    <div class="top-nav">
+      <div class="nav-left">
+        <i class="fa-solid fa-bars" id="hamburgerBtn"></i>
+        <div class="toggle-bg">
+          <div class="toggle-circle"></div>
+        </div>
+      </div>
+
+      <div class="logo-center">
+        <div class="logo-icon">
+          <i class="fa-solid fa-dragon"></i>
+        </div>
+        <div class="logo-text">RYUICHI</div>
+      </div>
+
+      <a href="https://instagram.com/ysz_the_worker_dev" target="_blank" rel="noopener noreferrer" class="ig-btn">
+        <i class="fa-brands fa-instagram"></i>
+        <span>instagram</span>
+      </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+
+      <!-- Global Chat -> Membuka Halaman Fullscreen Chat -->
+      <div class="glass-card press-effect global-chat-card" onclick="openChatPage()">
+        <div class="ripple-layer"></div>
+        <div class="gc-left">
+          <div class="gc-icon-box">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <div class="gc-text">
+            <h3>GLOBAL CHAT</h3>
+            <p>Ngobrol Bareng Semua Pengguna Ryuichi Dalam Satu Grup Global.</p>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right gc-arrow"></i>
+      </div>
+
+      <!-- Profile Card -->
+      <div class="glass-card press-effect profile-card">
+        <div class="ripple-layer"></div>
+        <div class="profile-top">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="avatar">
+          <div class="profile-info">
+            <span class="profile-name" id="profileName">-</span>
+            <i class="fa-solid fa-circle-check verified-badge"></i>
+            <span class="dev-badge">
+              <i class="fa-solid fa-shield-halved"></i> <span id="profileRoleLabel">Developer</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="profile-bottom">
+          <div class="status-btn" onclick="openStatusPage()">
+            <div class="plus-circle">+</div>
+            <span class="status-label">Status Saya</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other Actions -->
+      <div class="glass-card press-effect other-actions">
+        <div class="ripple-layer"></div>
+        <i class="fa-solid fa-rocket"></i>
+        <span>OTHER ACTIONS</span>
+      </div>
+
+      <!-- 2 Column Grid -->
+      <div class="action-grid">
+        <div class="glass-card press-effect action-card" onclick="openStorePage()">
+          <div class="ripple-layer"></div>
+          <div class="action-card-header">STORE</div>
+          <div class="action-card-body">
+            <div class="action-icon-box">
+              <i class="fa-solid fa-store"></i>
+            </div>
+            <span class="action-title">Hunter Store</span>
+          </div>
+          <div class="action-card-footer">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>Belanja Produk & Up Role</span>
+          </div>
+        </div>
+
+        <div class="glass-card press-effect action-card">
+          <div class="ripple-layer"></div>
+          <div class="action-card-header">DEPLOY</div>
+          <div class="action-card-body">
+            <div class="action-icon-box">
+              <i class="fa-solid fa-server"></i>
+            </div>
+            <span class="action-title">Deploy Vercel</span>
+          </div>
+          <div class="action-card-footer">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>Push To Vercel</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dots -->
+      <div class="dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <!-- Jadwal Sholat -->
+      <div class="glass-card press-effect jadwal-header">
+        <div class="ripple-layer"></div>
+        <i class="fa-solid fa-mosque"></i>
+        <span>JADWAL SHOLAT</span>
+      </div>
+
+      <div class="glass-card jadwal-card" style="cursor:default;">
+        <div class="jadwal-top">
+          <div class="kota-info">
+            <h4 id="prayerCity">Memuat...</h4>
+            <p id="prayerDate">-</p>
+          </div>
+          <button class="cari-kota" onclick="openCitySheet()"><i class="fa-solid fa-magnifying-glass"></i> Cari kota</button>
+        </div>
+        <div class="next-prayer" id="nextPrayer" style="display:none;">
+          <span id="nextPrayerName">-</span>
+          <b id="nextPrayerCount">--:--:--</b>
+        </div>
+        <div class="prayer-grid" id="prayerGrid"></div>
+        <div class="prayer-error" id="prayerError" style="display:none;"></div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================
+       HALAMAN LOGIN
+       ============================================ -->
+  <div class="login-page" id="loginPage">
+    <div class="login-inner">
+      <img src="img/banner.jpeg" alt="Banner" class="login-banner" onerror="this.style.display='none'">
+      <div class="glass-card login-card" style="cursor:default;">
+        <div class="login-tab"><i class="fa-solid fa-right-to-bracket"></i> LOGIN</div>
+        <form id="loginForm" autocomplete="on" onsubmit="return doLogin(event)">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="loginUser">Username</label>
+            <input type="text" id="loginUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username">
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="loginPass">Password</label>
+            <div class="pass-wrap">
+              <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="password">
+              <i class="fa-regular fa-eye" id="passToggle" onclick="togglePass()"></i>
+            </div>
+          </div>
+          <div class="login-error" id="loginError"></div>
+          <button type="submit" class="btn-glass" id="loginBtn">Masuk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====================================================
+    // CATATAN PENTING: semua data (akun, chat, notifikasi, follow) disimpan
+    // di localStorage browser ini saja. Login di sisi client TIDAK aman untuk
+    // produksi dan data tidak dibagikan antar perangkat. Untuk produksi,
+    // login, role, pembayaran, chat, dan akun WAJIB lewat backend.
+    // ====================================================
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebarWrapper = document.getElementById('sidebarWrapper');
+    const overlay = document.getElementById('overlay');
+    const panelTitle = document.getElementById('panelTitle');
+    const submenuList = document.getElementById('submenuList');
+    const chatPage = document.getElementById('chatPage');
+    const chatPageInput = document.getElementById('chatPageInput');
+
+    // ---------- KONFIGURASI (edit di sini) ----------
+    const CONTACT_EMAIL = 'yanszshp@gmail.com';
+    // url kosong = tampil "Belum diatur". Isi link lengkap (https://...) untuk mengaktifkan.
+    const SOCIALS = [
+      { name: 'WhatsApp',  icon: 'fa-brands fa-whatsapp',  url: '' },
+      { name: 'Telegram',  icon: 'fa-brands fa-telegram',  url: '' },
+      { name: 'TikTok',    icon: 'fa-brands fa-tiktok',    url: '' },
+      { name: 'Instagram', icon: 'fa-brands fa-instagram', url: 'https://instagram.com/ysz_the_worker_dev' }
+    ];
+    // Isi nanti: { name: 'Nama tool', icon: 'fa-wrench', run: function () { ... } }
+    const TOOLS = [];
+
+    const ROLES = {
+      developer: {
+        label: 'Developer', price: null, rank: 4, api: true, admin: true,
+        creates: ['owner', 'reseller', 'member'],
+        benefits: [
+          ['Bisa semua hal / akses penuh', true],
+          ['Akses Admin Panel', true],
+          ['API Key Tanam', true]
+        ]
+      },
+      owner: {
+        label: 'Owner', price: 50000, rank: 3, api: true, admin: true,
+        creates: ['reseller', 'member'],
+        benefits: [
+          ['Akses Admin Panel', true],
+          ['Buat 2 role akun: Reseller & Member', true],
+          ['Dapat API Key Tanam', true],
+          ['Akses semua fitur', true]
+        ]
+      },
+      reseller: {
+        label: 'Reseller', price: 30000, rank: 2, api: false, admin: true,
+        creates: ['member'],
+        benefits: [
+          ['Akses Admin Panel', true],
+          ['Buat 1 role akun: Member saja', true],
+          ['Akses semua fitur', true],
+          ['API Key Tanam (beli terpisah Rp 15.000)', false]
+        ]
+      },
+      member: {
+        label: 'Member', price: 15000, rank: 1, api: false, admin: false,
+        creates: [],
+        benefits: [
+          ['Akses semua fitur', true],
+          ['Admin Panel', false],
+          ['API Key Tanam (beli terpisah Rp 15.000)', false]
+        ]
+      }
+    };
+    const API_KEY_PRICE = 15000;
+    const STORAGE_KEY = 'ryuichi_state_v2';
+    const SESSION_KEY = 'ryuichi_session_v2';
+    const LOCK_KEY = 'ryuichi_lock_v2';
+    const NOTIF_KEY = 'ryuichi_notif_v1';
+    const CHAT_KEY = 'ryuichi_chat_v1';
+    const SBX_KEY = 'ryuichi_sbx_last';
+    const DAY = 86400000;
+
+    // ---------- util ----------
+    function rp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+    function randHex(n) {
+      const a = new Uint8Array(n);
+      crypto.getRandomValues(a);
+      return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function genApiKey() { return 'tanam_' + randHex(16); }
+    function newId(p) { return p + Date.now().toString(36) + randHex(3); }
+    // SHA-256 murni JS: cadangan kalau crypto.subtle tidak ada (halaman dibuka lewat http biasa)
+    function sha256Sync(str) {
+      const bytes = new TextEncoder().encode(str);
+      const primes = [];
+      for (let n = 2; primes.length < 64; n++) { if (primes.every(p => n % p)) primes.push(n); }
+      const frac = x => Math.floor((x - Math.floor(x)) * 4294967296) >>> 0;
+      const K = primes.map(p => frac(Math.cbrt(p)));
+      const H = primes.slice(0, 8).map(p => frac(Math.sqrt(p)));
+      const l = bytes.length, total = (((l + 8) >> 6) + 1) << 6;
+      const buf = new Uint8Array(total);
+      buf.set(bytes);
+      buf[l] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(total - 8, Math.floor(l * 8 / 4294967296));
+      dv.setUint32(total - 4, (l * 8) >>> 0);
+      const w = new Uint32Array(64);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < total; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+      return H.map(x => x.toString(16).padStart(8, '0')).join('');
+    }
+    async function sha256Hex(str) {
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return sha256Sync(str);
+    }
+    function hashPassword(salt, pass) { return sha256Hex(salt + ':' + pass); }
+    function today() {
+      return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function fmtDate(ts) {
+      return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function fmtDateTime(ts) {
+      return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    function safeUrl(u) {
+      try {
+        const x = new URL(String(u));
+        return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : '';
+      } catch (e) { return ''; }
+    }
+
+    // ---------- data akun ----------
+    function newAccount(f) {
+      return Object.assign({
+        username: '', role: 'member', salt: '', hash: '', source: 'admin', date: today(),
+        creator: '', expires: null, apiAddon: false, apiKey: '',
+        following: [], bio: '', statuses: [], readNotif: []
+      }, f);
+    }
+    function seedAccount() {
+      // Password awal: ryuichi123 (disimpan sebagai hash). Developer tidak pernah expired.
+      return newAccount({
+        username: 'zal', role: 'developer', salt: 'seed-zal',
+        hash: '9aee2c6283eeb2d6cf4a78ec035fd5be93f5b68ce632ce90addbb292b1a15859',
+        source: 'seed', date: '-'
+      });
+    }
+    function loadState() {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+      if (!s || !Array.isArray(s.accounts)) s = { accounts: [] };
+      s.accounts = s.accounts
+        .filter(a => a && ROLES[a.role] && a.username && a.hash && a.salt)
+        .map(a => Object.assign(newAccount({}), a, {
+          following: Array.isArray(a.following) ? a.following.filter(x => typeof x === 'string') : [],
+          statuses: Array.isArray(a.statuses) ? a.statuses : [],
+          readNotif: Array.isArray(a.readNotif) ? a.readNotif : [],
+          expires: typeof a.expires === 'number' ? a.expires : null
+        }));
+      if (!s.accounts.some(a => a.username === 'zal')) s.accounts.unshift(seedAccount());
+      return s;
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    let state = loadState();
+    let me = null;
+    let pending = null;
+
+    function findUser(u) {
+      const k = String(u).toLowerCase();
+      return state.accounts.find(a => a.username.toLowerCase() === k) || null;
+    }
+    function hasApi() { return !!me && (ROLES[me.role].api || me.apiAddon); }
+    function isExpired(a) { return !!a.expires && a.expires <= Date.now(); }
+    function daysLeft(a) { return Math.ceil((a.expires - Date.now()) / DAY); }
+    function expiryText(a) {
+      if (!a.expires) return 'Permanen';
+      return isExpired(a) ? 'Expired • ' + fmtDate(a.expires) : fmtDate(a.expires) + ' • sisa ' + daysLeft(a) + ' hari';
+    }
+    function expiryChip(a) {
+      if (!a.expires) return '<span class="chip perm">Permanen</span>';
+      if (isExpired(a)) return '<span class="chip bad">Expired</span>';
+      const d = daysLeft(a);
+      return '<span class="chip ' + (d <= 7 ? 'warn' : 'ok') + '">Sisa ' + d + ' hari</span>';
+    }
+
+    // ---------- sidebar & halaman ----------
+    hamburgerBtn.addEventListener('click', () => {
+      if (!me) return;
+      sidebarWrapper.classList.toggle('active');
+      overlay.classList.toggle('active');
+    });
+    function closeSidebars() {
+      sidebarWrapper.classList.remove('active');
+      overlay.classList.remove('active');
+    }
+    let zTop = 210;
+    function openSub(id) {
+      const el = document.getElementById(id);
+      closeSidebars();
+      zTop = Math.min(zTop + 1, 290);
+      el.style.zIndex = zTop;
+      el.classList.add('active');
+    }
+    function closeSubPage(id) {
+      document.getElementById(id).classList.remove('active');
+      if (!document.querySelector('.sub-page.active, .chat-page.active')) zTop = 210;
+    }
+    function closeAllPages() {
+      document.querySelectorAll('.sub-page.active, .chat-page.active').forEach(e => e.classList.remove('active'));
+      zTop = 210;
+    }
+    function goDashboard() {
+      closeSidebars();
+      closeAllPages();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const f = document.querySelector('.phone-frame');
+      if (f && f.scrollTo) f.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const PANEL_TITLES = { dashboard: 'Dashboard', tools: 'Tools', cs: 'Customer Service', notif: 'Notifikasi', account: 'User Account' };
+    let currentPanel = 'dashboard';
+
+    function selectRail(key, el) {
+      if (key === 'admin') { openAdminPage(); return; }
+      document.querySelectorAll('.rail-item[data-key]').forEach(i => i.classList.remove('active'));
+      if (el) el.classList.add('active');
+      currentPanel = key;
+      renderPanel();
+    }
+    function menuItem(icon, label, run, extra) {
+      const d = document.createElement('div');
+      d.className = 'submenu-item';
+      d.innerHTML = '<div class="submenu-item-left"><i class="fa-solid ' + icon + '"></i><span>' + esc(label) + '</span></div>' + (extra || '');
+      d.addEventListener('click', () => { closeSidebars(); run(); });
+      return d;
+    }
+    function emptyNote(text) {
+      const d = document.createElement('div');
+      d.className = 'empty-note';
+      d.textContent = text;
+      return d;
+    }
+    function renderPanel() {
+      panelTitle.textContent = PANEL_TITLES[currentPanel] || '';
+      submenuList.innerHTML = '';
+      if (currentPanel === 'dashboard') {
+        submenuList.appendChild(menuItem('fa-house', 'Dashboard', goDashboard));
+        submenuList.appendChild(menuItem('fa-circle-plus', 'Add Status', openStatusPage));
+        submenuList.appendChild(menuItem('fa-store', 'Hunter Store', openStorePage));
+        submenuList.appendChild(menuItem('fa-shield-halved', 'Permission', openPermissionPage));
+      } else if (currentPanel === 'tools') {
+        if (!TOOLS.length) {
+          submenuList.appendChild(emptyNote('Tools segera hadir. Banyak fitur sedang disiapkan.'));
+        } else {
+          TOOLS.forEach(t => submenuList.appendChild(menuItem(t.icon || 'fa-wrench', t.name, t.run || function () {})));
+        }
+      } else if (currentPanel === 'cs') {
+        submenuList.appendChild(menuItem('fa-bug', 'Sandbox', openSandboxPage));
+        submenuList.appendChild(menuItem('fa-share-nodes', 'Media Sosial', openSocialPage));
+      } else if (currentPanel === 'notif') {
+        renderNotifPanel();
+      } else if (currentPanel === 'account' && me) {
+        const sum = document.createElement('div');
+        sum.className = 'account-mini';
+        sum.innerHTML = '<b>' + esc(me.username) + '</b> <span class="tag-small">' + esc(ROLES[me.role].label) + '</span><small>Expired: ' + esc(expiryText(me)) + '</small>';
+        submenuList.appendChild(sum);
+        const bc = n => '<span class="badge-count">' + n + '</span>';
+        submenuList.appendChild(menuItem('fa-id-card', 'Akun & Password', () => openAccountPage('akun')));
+        submenuList.appendChild(menuItem('fa-user', 'Profil', () => openAccountPage('profil')));
+        submenuList.appendChild(menuItem('fa-circle-plus', 'Add Status', openStatusPage, bc(me.statuses.length)));
+        submenuList.appendChild(menuItem('fa-user-group', 'Pengikut', () => openAccountPage('sosial', 'pengikut'), bc(followersOf(me).length)));
+        submenuList.appendChild(menuItem('fa-user-plus', 'Mengikuti', () => openAccountPage('sosial', 'mengikuti'), bc(followingList(me).length)));
+        submenuList.appendChild(menuItem('fa-heart', 'Teman', () => openAccountPage('sosial', 'teman'), bc(friendsOf(me).length)));
+      }
+    }
+
+    // ---------- login ----------
+    function getLock() {
+      try { return JSON.parse(localStorage.getItem(LOCK_KEY)) || { fails: 0, until: 0 }; } catch (e) { return { fails: 0, until: 0 }; }
+    }
+    function setLock(l) { try { localStorage.setItem(LOCK_KEY, JSON.stringify(l)); } catch (e) {} }
+    function loginError(msg) { document.getElementById('loginError').textContent = msg || ''; }
+    function togglePass() {
+      const i = document.getElementById('loginPass');
+      const ic = document.getElementById('passToggle');
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      ic.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    }
+    async function doLogin(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      loginError('');
+      const lock = getLock();
+      if (lock.until > Date.now()) {
+        loginError('Terlalu banyak percobaan. Coba lagi dalam ' + Math.ceil((lock.until - Date.now()) / 1000) + ' detik.');
+        return false;
+      }
+      if (!user || !pass) { loginError('Isi username dan password.'); return false; }
+      btn.disabled = true;
+      try {
+        const acc = findUser(user);
+        const h = await hashPassword(acc ? acc.salt : 'x', pass);
+        if (acc && h === acc.hash) {
+          setLock({ fails: 0, until: 0 });
+          if (isExpired(acc)) {
+            loginError('Akun sudah expired (' + fmtDate(acc.expires) + '). Hubungi admin untuk perpanjang.');
+          } else {
+            try { localStorage.setItem(SESSION_KEY, acc.username); } catch (er) {}
+            me = acc;
+            document.getElementById('loginPass').value = '';
+            document.getElementById('loginUser').value = '';
+            enterApp();
+          }
+        } else {
+          const fails = lock.fails + 1;
+          setLock({ fails: fails >= 5 ? 0 : fails, until: fails >= 5 ? Date.now() + 30000 : 0 });
+          loginError(fails >= 5 ? 'Terlalu banyak percobaan. Tunggu 30 detik.' : 'Username atau password salah.');
+        }
+      } catch (er) {
+        loginError('Terjadi kesalahan: ' + (er && er.message ? er.message : 'coba lagi') + '. Muat ulang halaman.');
+      }
+      btn.disabled = false;
+      return false;
+    }
+    function enterApp() {
+      document.body.classList.remove('logged-out');
+      notifs = loadNotifs();
+      chatMsgs = loadChat();
+      currentPanel = 'dashboard';
+      document.querySelectorAll('.rail-item[data-key]').forEach(i => i.classList.toggle('active', i.dataset.key === 'dashboard'));
+      refreshAll();
+      renderPanel();
+      initPrayer();
+    }
+    function logout(msg) {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      me = null;
+      passOpen = false;
+      closeSidebars();
+      closeAllPages();
+      closeCheckout();
+      closeCitySheet();
+      stopPrayerTick();
+      document.body.classList.add('logged-out');
+      loginError(typeof msg === 'string' ? msg : '');
+    }
+    setInterval(() => {
+      if (me && isExpired(me)) logout('Masa aktif akun kamu sudah habis.');
+    }, 60000);
+
+    function refreshAll() {
+      if (!me) return;
+      const r = ROLES[me.role];
+      document.getElementById('profileRoleLabel').textContent = r.label;
+      document.getElementById('profileName').textContent = me.username;
+      document.getElementById('sidebarName').textContent = me.username;
+      document.getElementById('sidebarRole').textContent = r.label;
+      document.getElementById('storeRoleNow').textContent = r.label;
+      document.getElementById('railAdmin').style.display = r.admin ? 'flex' : 'none';
+      if (hasApi() && !me.apiKey) { me.apiKey = genApiKey(); saveState(); }
+      renderUpgradeList();
+      renderApiArea();
+      renderBuyAccList();
+      renderAdmin();
+      updateNotifBadge();
+      if (document.getElementById('accountPage').classList.contains('active')) renderAccount();
+      if (currentPanel === 'account') renderPanel();
+    }
+
+    // ---------- Store ----------
+    function openStorePage() {
+      if (!me) return;
+      refreshAll();
+      openSub('storePage');
+    }
+    function switchTab(id, btn) {
+      document.querySelectorAll('#storePage .tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('#storePage .tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+    function benefitsHTML(list) {
+      return list.map(([t, ok]) =>
+        '<li class="' + (ok ? '' : 'no') + '"><i class="fa-solid ' + (ok ? 'fa-check' : 'fa-xmark') + '"></i>' + esc(t) + '</li>'
+      ).join('');
+    }
+    function renderUpgradeList() {
+      const cur = ROLES[me.role];
+      const order = ['developer', 'owner', 'reseller', 'member'];
+      document.getElementById('upgradeRoleList').innerHTML = order.map(key => {
+        const r = ROLES[key];
+        let btn;
+        if (key === 'developer') {
+          btn = '<button class="btn-glass" disabled>Tidak dijual</button>';
+        } else if (key === me.role) {
+          btn = '<button class="btn-glass" disabled>Role aktif</button>';
+        } else if (r.rank < cur.rank) {
+          btn = '<button class="btn-glass" disabled>Role kamu sudah lebih tinggi</button>';
+        } else {
+          btn = '<button class="btn-glass" onclick="startUpgrade(\'' + key + '\')">Upgrade — ' + rp(r.price) + '</button>';
+        }
+        return '<div class="glass-card role-card" style="cursor:default;">' +
+          '<div class="role-card-head">' +
+            '<span class="role-name"><i class="fa-solid ' + (key === 'developer' ? 'fa-shield-halved' : 'fa-crown') + '"></i>' + r.label +
+              (key === me.role ? ' <span class="tag-small">AKTIF</span>' : '') + '</span>' +
+            '<span class="role-price">' + (r.price ? rp(r.price) : 'Tidak dijual') + '</span>' +
+          '</div>' +
+          '<ul class="role-benefits">' + benefitsHTML(r.benefits) + '</ul>' + btn +
+        '</div>';
+      }).join('');
+    }
+    function renderApiArea() {
+      const area = document.getElementById('apiKeyArea');
+      if (hasApi()) {
+        area.innerHTML = '<div class="api-box" id="apiKeyText">' + esc(me.apiKey) + '</div>' +
+          '<button class="btn-glass" onclick="copyApiKey()"><i class="fa-regular fa-copy"></i> Salin API Key</button>';
+      } else {
+        area.innerHTML = '<button class="btn-glass" onclick="startApiKey()">Beli API Key Tanam — ' + rp(API_KEY_PRICE) + '</button>';
+      }
+    }
+    function copyApiKey() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(me.apiKey).then(() => showToast('API Key disalin'), () => showToast('Gagal menyalin'));
+      } else {
+        showToast('Browser tidak mendukung salin otomatis');
+      }
+    }
+    function updateBuyPrice() {
+      const role = document.getElementById('buyAccRole').value;
+      document.getElementById('buyAccPrice').textContent = rp(ROLES[role].price);
+    }
+    function validCred(u, p) {
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(u)) { showToast('Username 3-20 karakter: huruf, angka, _'); return false; }
+      if (p.length < 6) { showToast('Password minimal 6 karakter'); return false; }
+      if (findUser(u)) { showToast('Username sudah dipakai'); return false; }
+      return true;
+    }
+    function startBuyAccount() {
+      const role = document.getElementById('buyAccRole').value;
+      const user = document.getElementById('buyAccUser').value.trim();
+      const pass = document.getElementById('buyAccPass').value;
+      if (!ROLES[role] || ROLES[role].price === null) { showToast('Role tidak dijual'); return; }
+      if (!validCred(user, pass)) return;
+      openCheckout({ type: 'account', role, user, pass }, 'Akun ' + ROLES[role].label + ' (' + user + ')', ROLES[role].price);
+    }
+    function renderBuyAccList() {
+      const box = document.getElementById('buyAccList');
+      if (!box || !me) return;
+      const mine = state.accounts.filter(a => a.source === 'beli' && a.creator === me.username);
+      box.innerHTML = mine.length
+        ? mine.map(accHTML).join('')
+        : '<div class="empty-note">Belum ada akun yang dibeli.</div>';
+    }
+    function accHTML(a) {
+      const src = a.source === 'beli' ? 'dibeli' : a.source === 'seed' ? 'akun utama' : 'dibuat di admin panel';
+      return '<div class="acc-item"><div><b>' + esc(a.username) + '</b><br><small>' + esc(a.date) + ' • ' + src + ' • ' + esc(expiryText(a)) + '</small></div>' +
+        '<span class="tag-small">' + esc(ROLES[a.role].label) + '</span></div>';
+    }
+    function startUpgrade(key) {
+      openCheckout({ type: 'upgrade', role: key }, 'Upgrade role ' + ROLES[key].label, ROLES[key].price);
+    }
+    function startApiKey() {
+      openCheckout({ type: 'apikey' }, 'API Key Tanam', API_KEY_PRICE);
+    }
+    function openCheckout(p, label, price) {
+      pending = p;
+      document.getElementById('coItem').textContent = label;
+      document.getElementById('coPrice').textContent = rp(price);
+      document.getElementById('coTotal').textContent = rp(price);
+      document.getElementById('checkoutWrap').classList.add('active');
+    }
+    function closeCheckout() {
+      document.getElementById('checkoutWrap').classList.remove('active');
+      pending = null;
+    }
+    async function addAccount(user, pass, role, source, expires) {
+      const salt = randHex(16);
+      const hash = await hashPassword(salt, pass);
+      state.accounts.push(newAccount({
+        username: user, role, salt, hash, source, creator: me.username, expires: expires || null
+      }));
+    }
+    async function confirmCheckout() {
+      if (!pending || !me) return;
+      // TODO: sambungkan ke payment gateway / backend di sini
+      const p = pending;
+      try {
+        if (p.type === 'upgrade') {
+          me.role = p.role;
+          showToast('Berhasil upgrade ke ' + ROLES[p.role].label);
+        } else if (p.type === 'apikey') {
+          me.apiAddon = true;
+          me.apiKey = me.apiKey || genApiKey();
+          showToast('API Key Tanam aktif');
+        } else if (p.type === 'account') {
+          if (findUser(p.user)) { showToast('Username sudah dipakai'); closeCheckout(); return; }
+          await addAccount(p.user, p.pass, p.role, 'beli', null);
+          document.getElementById('buyAccUser').value = '';
+          document.getElementById('buyAccPass').value = '';
+          showToast('Akun ' + p.user + ' berhasil dibeli');
+        }
+      } catch (er) {
+        showToast('Gagal memproses. Coba lagi.');
+        closeCheckout();
+        return;
+      }
+      saveState();
+      closeCheckout();
+      refreshAll();
+    }
+
+    // ---------- Admin Panel ----------
+    function openAdminPage() {
+      if (!me || !ROLES[me.role].admin) { showToast('Role kamu tidak punya akses Admin Panel'); return; }
+      renderAdmin();
+      adminTab('create');
+      openSub('adminPage');
+    }
+    function adminTab(t) {
+      ['create', 'list', 'notif'].forEach(k => {
+        document.getElementById('adminPane-' + k).classList.toggle('active', k === t);
+        document.getElementById('adminTabBtn-' + k).classList.toggle('active', k === t);
+      });
+      if (t === 'list') renderAdminList();
+      if (t === 'notif') renderAdminNotifList();
+    }
+    function adminScope() {
+      return me.role === 'developer' ? state.accounts : state.accounts.filter(a => a.creator === me.username);
+    }
+    function canManage(a) {
+      if (!me || a.source === 'seed' || a.username === me.username) return false;
+      return me.role === 'developer' || a.creator === me.username;
+    }
+    function renderAdmin() {
+      if (!me) return;
+      const r = ROLES[me.role];
+      const sel = document.getElementById('adminNewRole');
+      sel.innerHTML = r.creates.map(k => '<option value="' + k + '">' + ROLES[k].label + '</option>').join('');
+      document.getElementById('adminHint').textContent = r.creates.length
+        ? 'Role ' + r.label + ' bisa membuat akun: ' + r.creates.map(k => ROLES[k].label).join(' & ') + '. Masa expired wajib diisi.'
+        : 'Role ini tidak bisa membuat akun.';
+      document.getElementById('adminTabBtn-notif').style.display = me.role === 'developer' ? '' : 'none';
+      const sc = adminScope();
+      const now = Date.now();
+      const expired = sc.filter(isExpired).length;
+      const soon = sc.filter(a => a.expires && a.expires > now && a.expires - now <= 7 * DAY).length;
+      document.getElementById('adminStats').innerHTML =
+        '<div class="stat-tile"><b>' + sc.length + '</b><small>Total akun</small></div>' +
+        '<div class="stat-tile"><b>' + (sc.length - expired) + '</b><small>Aktif</small></div>' +
+        '<div class="stat-tile"><b>' + soon + '</b><small>Habis ≤ 7 hari</small></div>' +
+        '<div class="stat-tile"><b>' + expired + '</b><small>Expired</small></div>';
+      if (document.getElementById('adminPane-list').classList.contains('active')) renderAdminList();
+    }
+    function toggleExpireDate() {
+      const custom = document.getElementById('adminExpire').value === 'custom';
+      document.getElementById('adminExpireDateWrap').style.display = custom ? '' : 'none';
+    }
+    function readExpire() {
+      const v = document.getElementById('adminExpire').value;
+      if (!v) { showToast('Pilih masa expired akun dulu'); return null; }
+      if (v === 'custom') {
+        const d = document.getElementById('adminExpireDate').value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { showToast('Pilih tanggal expired'); return null; }
+        const [y, m, dd] = d.split('-').map(Number);
+        const t = new Date(y, m - 1, dd, 23, 59, 59).getTime();
+        if (!(t > Date.now())) { showToast('Tanggal expired harus setelah hari ini'); return null; }
+        return t;
+      }
+      const days = Number(v);
+      if (!(days > 0)) { showToast('Masa expired tidak valid'); return null; }
+      return Date.now() + days * DAY;
+    }
+    async function createAccount() {
+      if (!me) return;
+      const r = ROLES[me.role];
+      const role = document.getElementById('adminNewRole').value;
+      const user = document.getElementById('adminNewUser').value.trim();
+      const pass = document.getElementById('adminNewPass').value;
+      if (!r.admin) { showToast('Tidak punya akses'); return; }
+      if (!r.creates.includes(role)) { showToast('Role ' + r.label + ' tidak boleh membuat akun ' + (ROLES[role] ? ROLES[role].label : role)); return; }
+      if (!validCred(user, pass)) return;
+      const exp = readExpire();
+      if (exp === null) return;
+      try {
+        await addAccount(user, pass, role, 'admin', exp);
+      } catch (er) { showToast('Gagal membuat akun'); return; }
+      saveState();
+      document.getElementById('adminNewUser').value = '';
+      document.getElementById('adminNewPass').value = '';
+      document.getElementById('adminExpire').value = '';
+      document.getElementById('adminExpireDate').value = '';
+      toggleExpireDate();
+      renderAdmin();
+      renderBuyAccList();
+      showToast('Akun ' + user + ' (' + ROLES[role].label + ') dibuat, expired ' + fmtDate(exp));
+    }
+    function renderAdminList() {
+      if (!me) return;
+      const q = document.getElementById('adminSearch').value.trim().toLowerCase();
+      const rf = document.getElementById('adminRoleFilter').value;
+      const list = adminScope()
+        .filter(a => (!q || a.username.toLowerCase().includes(q)) && (!rf || a.role === rf))
+        .sort((a, b) => (a.expires || Infinity) - (b.expires || Infinity));
+      const box = document.getElementById('adminAccList');
+      if (!list.length) { box.innerHTML = '<div class="empty-note">Tidak ada akun.</div>'; return; }
+      box.innerHTML = list.map(a => {
+        const meta = esc(a.source === 'seed' ? 'akun utama' : 'dibuat ' + a.date + (a.creator ? ' oleh ' + a.creator : ''));
+        let acts = '';
+        if (canManage(a)) {
+          if (a.expires) acts += '<button class="btn-mini" data-act="extend" data-user="' + esc(a.username) + '">+30 hari</button>';
+          acts += '<button class="btn-mini danger" data-act="del" data-user="' + esc(a.username) + '">Hapus</button>';
+        }
+        return '<div class="acc-item acc-col"><div class="acc-top"><div><b>' + esc(a.username) + '</b> <span class="tag-small">' + esc(ROLES[a.role].label) + '</span><br><small>' + meta + '</small></div>' + expiryChip(a) + '</div>' +
+          '<div class="acc-meta"><small>Expired: ' + esc(expiryText(a)) + '</small></div>' +
+          (acts ? '<div class="acc-actions">' + acts + '</div>' : '') + '</div>';
+      }).join('');
+    }
+    document.getElementById('adminAccList').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-act]');
+      if (!t || !me) return;
+      const a = findUser(t.dataset.user);
+      if (!a || !canManage(a)) return;
+      if (t.dataset.act === 'extend') {
+        a.expires = Math.max(a.expires || 0, Date.now()) + 30 * DAY;
+        saveState();
+        showToast('Expired ' + a.username + ' jadi ' + fmtDate(a.expires));
+      } else if (t.dataset.act === 'del') {
+        if (!window.confirm('Hapus akun ' + a.username + '? Tindakan ini tidak bisa dibatalkan.')) return;
+        state.accounts = state.accounts.filter(x => x !== a);
+        state.accounts.forEach(x => { x.following = x.following.filter(u => u.toLowerCase() !== a.username.toLowerCase()); });
+        saveState();
+        showToast('Akun ' + a.username + ' dihapus');
+      }
+      renderAdmin();
+      renderAdminList();
+      renderBuyAccList();
+    });
+
+    // ---------- Notifikasi ----------
+    function loadNotifs() {
+      try {
+        const n = JSON.parse(localStorage.getItem(NOTIF_KEY));
+        if (Array.isArray(n)) return n.filter(x => x && x.id && typeof x.title === 'string');
+      } catch (e) {}
+      return [{ id: 'n_welcome', type: 'info', title: 'Selamat datang di Hunter', body: 'Info APK baru dan pengumuman lain akan muncul di sini.', ts: Date.now(), url: '' }];
+    }
+    let notifs = loadNotifs();
+    function saveNotifs() {
+      try { localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs)); } catch (e) {}
+    }
+    function isRead(id) { return !!me && me.readNotif.includes(id); }
+    function unreadCount() { return notifs.filter(n => !isRead(n.id)).length; }
+    function updateNotifBadge() {
+      const b = document.getElementById('railNotifBadge');
+      const n = me ? unreadCount() : 0;
+      b.textContent = n > 9 ? '9+' : String(n);
+      b.style.display = n ? 'flex' : 'none';
+    }
+    function markRead(id) {
+      if (!me || me.readNotif.includes(id)) return;
+      me.readNotif.push(id);
+      saveState();
+      updateNotifBadge();
+      if (currentPanel === 'notif') renderPanel();
+    }
+    function markAllRead() {
+      notifs.forEach(n => { if (!me.readNotif.includes(n.id)) me.readNotif.push(n.id); });
+      saveState();
+      updateNotifBadge();
+      renderPanel();
+    }
+    function renderNotifPanel() {
+      const unread = unreadCount();
+      const head = document.createElement('div');
+      head.className = 'notif-head';
+      head.innerHTML = '<span>' + (unread ? unread + ' belum dibaca' : 'Semua sudah dibaca') + '</span>';
+      if (unread) {
+        const b = document.createElement('button');
+        b.className = 'btn-mini';
+        b.textContent = 'Tandai dibaca';
+        b.addEventListener('click', markAllRead);
+        head.appendChild(b);
+      }
+      submenuList.appendChild(head);
+      if (!notifs.length) { submenuList.appendChild(emptyNote('Belum ada notifikasi.')); return; }
+      notifs.slice().sort((a, b) => b.ts - a.ts).forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'notif-item' + (isRead(n.id) ? '' : ' unread');
+        const ico = n.type === 'apk' ? 'fa-mobile-screen-button' : 'fa-bullhorn';
+        d.innerHTML = '<div class="notif-ico"><i class="fa-solid ' + ico + '"></i></div><div class="notif-txt"><b>' + esc(n.title) +
+          '</b><p>' + esc(n.body || '') + '</p><small>' + esc(fmtDateTime(n.ts)) + '</small></div>';
+        const href = n.url ? safeUrl(n.url) : '';
+        if (href) {
+          const a = document.createElement('a');
+          a.className = 'notif-link';
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = n.type === 'apk' ? 'Unduh' : 'Buka';
+          d.querySelector('.notif-txt').appendChild(a);
+        }
+        d.addEventListener('click', () => markRead(n.id));
+        submenuList.appendChild(d);
+      });
+    }
+    function publishNotif() {
+      if (!me || me.role !== 'developer') { showToast('Hanya Developer yang bisa mengirim notifikasi'); return; }
+      const type = document.getElementById('notifType').value === 'apk' ? 'apk' : 'info';
+      const title = document.getElementById('notifTitle').value.trim();
+      const body = document.getElementById('notifBody').value.trim();
+      const urlRaw = document.getElementById('notifUrl').value.trim();
+      if (!title) { showToast('Judul wajib diisi'); return; }
+      let url = '';
+      if (urlRaw) { url = safeUrl(urlRaw); if (!url) { showToast('Link harus diawali http:// atau https://'); return; } }
+      notifs.push({ id: newId('n_'), type, title: title.slice(0, 80), body: body.slice(0, 300), ts: Date.now(), url });
+      notifs = notifs.slice(-50);
+      saveNotifs();
+      ['notifTitle', 'notifBody', 'notifUrl'].forEach(i => { document.getElementById(i).value = ''; });
+      updateNotifBadge();
+      renderAdminNotifList();
+      if (currentPanel === 'notif') renderPanel();
+      showToast('Notifikasi terkirim');
+    }
+    function renderAdminNotifList() {
+      const box = document.getElementById('adminNotifList');
+      if (!notifs.length) { box.innerHTML = '<div class="empty-note">Belum ada notifikasi.</div>'; return; }
+      box.innerHTML = notifs.slice().sort((a, b) => b.ts - a.ts).map(n =>
+        '<div class="acc-item"><div><b>' + esc(n.title) + '</b><br><small>' + (n.type === 'apk' ? 'APK baru' : 'Pengumuman') + ' • ' + esc(fmtDateTime(n.ts)) + '</small></div>' +
+        '<button class="btn-mini danger" data-id="' + esc(n.id) + '">Hapus</button></div>').join('');
+    }
+    document.getElementById('adminNotifList').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-id]');
+      if (!t || !me || me.role !== 'developer') return;
+      notifs = notifs.filter(n => n.id !== t.dataset.id);
+      saveNotifs();
+      updateNotifBadge();
+      renderAdminNotifList();
+      if (currentPanel === 'notif') renderPanel();
+    });
+
+    // ---------- Status ----------
+    function openStatusPage() {
+      if (!me) return;
+      renderStatus();
+      openSub('statusPage');
+      setTimeout(() => document.getElementById('statusInput').focus(), 350);
+    }
+    function renderStatus() {
+      const box = document.getElementById('statusList');
+      const list = me.statuses.slice().sort((a, b) => b.ts - a.ts);
+      box.innerHTML = list.length
+        ? list.map(s => '<div class="status-item"><div><p>' + esc(s.text) + '</p><small>' + esc(fmtDateTime(s.ts)) + '</small></div>' +
+            '<button class="btn-mini danger" onclick="deleteStatus(\'' + esc(s.id) + '\')"><i class="fa-solid fa-trash"></i></button></div>').join('')
+        : '<div class="empty-note">Belum ada status.</div>';
+    }
+    function postStatus() {
+      const inp = document.getElementById('statusInput');
+      const text = inp.value.trim();
+      if (!text) { showToast('Tulis status dulu'); return; }
+      me.statuses.unshift({ id: newId('s_'), text: text.slice(0, 280), ts: Date.now() });
+      me.statuses = me.statuses.slice(0, 50);
+      saveState();
+      inp.value = '';
+      document.getElementById('statusCount').textContent = '0/280';
+      renderStatus();
+      refreshAll();
+      showToast('Status diposting');
+    }
+    function deleteStatus(id) {
+      me.statuses = me.statuses.filter(s => s.id !== id);
+      saveState();
+      renderStatus();
+      refreshAll();
+    }
+    document.getElementById('statusInput').addEventListener('input', (e) => {
+      document.getElementById('statusCount').textContent = e.target.value.length + '/280';
+    });
+
+    // ---------- Permission (izin browser) ----------
+    const PERMS = [
+      { key: 'notifications', name: 'Notifikasi', icon: 'fa-bell', desc: 'Tampilkan pemberitahuan di perangkat' },
+      { key: 'geolocation', name: 'Lokasi', icon: 'fa-location-dot', desc: 'Akses lokasi perangkat' },
+      { key: 'camera', name: 'Kamera', icon: 'fa-camera', desc: 'Akses kamera perangkat' },
+      { key: 'microphone', name: 'Mikrofon', icon: 'fa-microphone', desc: 'Akses mikrofon perangkat' }
+    ];
+    async function permState(p) {
+      try {
+        if (p.key === 'notifications') {
+          if (!('Notification' in window)) return 'unsupported';
+          const s = Notification.permission;
+          return s === 'default' ? 'prompt' : s;
+        }
+        if (!navigator.permissions) return 'unknown';
+        return (await navigator.permissions.query({ name: p.key })).state;
+      } catch (e) { return 'unknown'; }
+    }
+    function openPermissionPage() {
+      if (!me) return;
+      renderPerms();
+      openSub('permPage');
+    }
+    async function renderPerms() {
+      const box = document.getElementById('permList');
+      const states = await Promise.all(PERMS.map(permState));
+      const L = { granted: ['Diizinkan', 'ok'], denied: ['Ditolak', 'bad'], prompt: ['Belum diminta', 'warn'], unknown: ['Belum diketahui', 'perm'], unsupported: ['Tidak didukung', 'perm'] };
+      box.innerHTML = PERMS.map((p, i) => {
+        const st = states[i], l = L[st] || L.unknown;
+        let act = '';
+        if (st === 'prompt' || st === 'unknown') act = '<button class="btn-mini" data-perm="' + p.key + '">Izinkan</button>';
+        else if (st === 'denied') act = '<small class="perm-note">Ubah lewat pengaturan situs di browser</small>';
+        return '<div class="perm-row"><div class="perm-ico"><i class="fa-solid ' + p.icon + '"></i></div>' +
+          '<div class="perm-txt"><b>' + p.name + '</b><small>' + p.desc + '</small></div>' +
+          '<div class="perm-act"><span class="chip ' + l[1] + '">' + l[0] + '</span>' + act + '</div></div>';
+      }).join('');
+    }
+    async function requestPerm(key) {
+      if (!window.isSecureContext) { showToast('Izin butuh HTTPS atau localhost'); return; }
+      try {
+        if (key === 'notifications') await Notification.requestPermission();
+        else if (key === 'geolocation') await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000 }));
+        else {
+          const s = await navigator.mediaDevices.getUserMedia(key === 'camera' ? { video: true } : { audio: true });
+          s.getTracks().forEach(t => t.stop());
+        }
+      } catch (e) {}
+      renderPerms();
+    }
+    document.getElementById('permList').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-perm]');
+      if (t) requestPerm(t.dataset.perm);
+    });
+
+    // ---------- Customer Service ----------
+    function openSandboxPage() { if (me) openSub('sandboxPage'); }
+    function openSocialPage() {
+      if (!me) return;
+      document.getElementById('socialList').innerHTML = SOCIALS.map(s => {
+        const href = s.url ? safeUrl(s.url) : '';
+        return href
+          ? '<a class="social-card" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><i class="' + s.icon + '"></i><span>' + esc(s.name) + '</span><i class="fa-solid fa-arrow-up-right-from-square go"></i></a>'
+          : '<div class="social-card off"><i class="' + s.icon + '"></i><span>' + esc(s.name) + '</span><small>Belum diatur</small></div>';
+      }).join('');
+      openSub('socialPage');
+    }
+    document.getElementById('sbxMessage').addEventListener('input', (e) => {
+      document.getElementById('sbxCount').textContent = e.target.value.length + '/1500';
+    });
+    async function sendSandbox() {
+      if (!me) return;
+      const cat = document.getElementById('sbxCategory').value;
+      const ta = document.getElementById('sbxMessage');
+      const msg = ta.value.trim();
+      if (msg.length < 10) { showToast('Tulis pesan minimal 10 karakter'); return; }
+      let last = 0;
+      try { last = Number(localStorage.getItem(SBX_KEY)) || 0; } catch (e) {}
+      if (Date.now() - last < 30000) { showToast('Tunggu sebentar sebelum kirim lagi'); return; }
+      const btn = document.getElementById('sbxBtn');
+      btn.disabled = true;
+      const subject = '[Hunter Sandbox] ' + cat + ' dari ' + me.username;
+      const when = new Date().toLocaleString('id-ID');
+      let sent = false;
+      try {
+        const r = await fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: subject, _template: 'table', _captcha: 'false', _honey: '',
+            Kategori: cat, Pengirim: me.username, Role: ROLES[me.role].label, Waktu: when, Pesan: msg
+          })
+        });
+        const j = await r.json().catch(() => ({}));
+        sent = r.ok && (j.success === true || j.success === 'true');
+      } catch (e) {}
+      btn.disabled = false;
+      try { localStorage.setItem(SBX_KEY, String(Date.now())); } catch (e) {}
+      if (sent) {
+        ta.value = '';
+        document.getElementById('sbxCount').textContent = '0/1500';
+        showToast('Pesan terkirim ke admin. Terima kasih!');
+      } else {
+        const body = 'Kategori: ' + cat + '\nPengirim: ' + me.username + ' (' + ROLES[me.role].label + ')\nWaktu: ' + when + '\n\n' + msg;
+        showToast('Layanan kirim otomatis belum aktif, membuka aplikasi email...');
+        window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      }
+    }
+
+    // ---------- User Account ----------
+    let accTab = 'akun', socTab = 'pengikut', passOpen = false;
+    function followingList(a) { return a.following.map(findUser).filter(Boolean); }
+    function followersOf(a) {
+      const k = a.username.toLowerCase();
+      return state.accounts.filter(x => x !== a && x.following.some(u => u.toLowerCase() === k));
+    }
+    function friendsOf(a) {
+      const fl = followersOf(a);
+      return followingList(a).filter(f => fl.includes(f));
+    }
+    function isFollowing(a, u) { return a.following.some(x => x.toLowerCase() === u.toLowerCase()); }
+    function openAccountPage(tab, sub) {
+      if (!me) return;
+      accTab = tab || 'akun';
+      if (sub) socTab = sub;
+      renderAccount();
+      openSub('accountPage');
+    }
+    function kv(k, v) { return '<div class="kv-row"><span>' + k + '</span><span>' + v + '</span></div>'; }
+    function renderAccount() {
+      const body = document.getElementById('accountBody');
+      if (!me) return;
+      const r = ROLES[me.role];
+      let h = '<div class="tab-bar">' + [['akun', 'Akun'], ['profil', 'Profil'], ['sosial', 'Sosial']].map(t =>
+        '<button class="tab-btn' + (accTab === t[0] ? ' active' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+      if (accTab === 'akun') {
+        h += '<div class="glass-card role-card" style="cursor:default;">' +
+          kv('Username', '<b>' + esc(me.username) + '</b>') +
+          kv('Password', '<span class="mask">••••••••</span> <button class="btn-mini" data-act="passtoggle">' + (passOpen ? 'Batal' : 'Ganti') + '</button>');
+        if (passOpen) {
+          h += '<div class="pass-form"><div class="field"><label>Password lama</label><input type="password" id="accOldPass" autocomplete="current-password"></div>' +
+            '<div class="field"><label>Password baru (min. 6 karakter)</label><input type="password" id="accNewPass" autocomplete="new-password"></div>' +
+            '<button class="btn-glass" data-act="passsave">Simpan Password</button></div>';
+        }
+        h += kv('Role', '<span class="tag-small">' + esc(r.label) + '</span>') +
+          kv('Expired', esc(expiryText(me))) + '</div>' +
+          '<div class="empty-note">Password disimpan sebagai hash, jadi tidak bisa ditampilkan.</div>';
+      } else if (accTab === 'profil') {
+        const latest = me.statuses.slice().sort((a, b) => b.ts - a.ts).slice(0, 3);
+        h += '<div class="glass-card role-card" style="cursor:default;">' +
+          '<div class="prof-head"><div class="avatar-lg">' + esc(me.username.charAt(0).toUpperCase()) + '</div>' +
+          '<div><b style="font-size:15px;">' + esc(me.username) + '</b><br><span class="tag-small">' + esc(r.label) + '</span></div></div>' +
+          '<div class="field" style="margin-top:12px;"><label>Bio</label><textarea id="accBio" rows="3" maxlength="120" placeholder="Tulis sesuatu tentang kamu...">' + esc(me.bio) + '</textarea></div>' +
+          '<button class="btn-glass" style="margin-top:10px;" data-act="biosave">Simpan Profil</button></div>' +
+          '<div class="stat-grid three">' +
+          '<div class="stat-tile tap" data-act="soc" data-v="pengikut"><b>' + followersOf(me).length + '</b><small>Pengikut</small></div>' +
+          '<div class="stat-tile tap" data-act="soc" data-v="mengikuti"><b>' + followingList(me).length + '</b><small>Mengikuti</small></div>' +
+          '<div class="stat-tile tap" data-act="soc" data-v="teman"><b>' + friendsOf(me).length + '</b><small>Teman</small></div></div>' +
+          '<div class="glass-card role-card" style="cursor:default;"><div class="role-card-head"><span class="section-title">STATUS (' + me.statuses.length + ')</span>' +
+          '<button class="btn-mini" data-act="addstatus">+ Add Status</button></div>' +
+          (latest.length ? latest.map(s => '<div class="status-item"><div><p>' + esc(s.text) + '</p><small>' + esc(fmtDateTime(s.ts)) + '</small></div></div>').join('') : '<div class="empty-note">Belum ada status.</div>') + '</div>';
+      } else {
+        const tabs = [['pengikut', 'Pengikut', followersOf(me).length], ['mengikuti', 'Mengikuti', followingList(me).length], ['teman', 'Teman', friendsOf(me).length], ['cari', 'Cari', null]];
+        h += '<div class="subtabs">' + tabs.map(t => '<button class="subtab' + (socTab === t[0] ? ' active' : '') + '" data-act="soc" data-v="' + t[0] + '">' + t[1] + (t[2] !== null ? ' (' + t[2] + ')' : '') + '</button>').join('') + '</div>';
+        if (socTab === 'cari') {
+          h += '<div class="field"><input type="text" id="accFind" placeholder="Cari username..." autocomplete="off"></div><div id="accFindList" class="list-col"></div>';
+        } else {
+          const list = socTab === 'pengikut' ? followersOf(me) : socTab === 'mengikuti' ? followingList(me) : friendsOf(me);
+          const msg = { pengikut: 'Belum ada pengikut.', mengikuti: 'Kamu belum mengikuti siapa pun.', teman: 'Belum ada teman. Teman = saling mengikuti.' }[socTab];
+          h += '<div class="list-col">' + socialRows(list, msg) + '</div>';
+        }
+      }
+      body.innerHTML = h;
+      if (accTab === 'sosial' && socTab === 'cari') fillFind('');
+    }
+    function socialRows(list, emptyMsg) {
+      if (!list.length) return '<div class="empty-note">' + esc(emptyMsg) + '</div>';
+      return list.map(a => {
+        const f = isFollowing(me, a.username);
+        const label = f ? 'Berhenti' : (socTab === 'pengikut' ? 'Ikuti balik' : 'Ikuti');
+        return '<div class="acc-item"><div><b>' + esc(a.username) + '</b><br><small>' + esc(ROLES[a.role].label) + (isExpired(a) ? ' • expired' : '') + '</small></div>' +
+          '<button class="btn-mini' + (f ? ' danger' : '') + '" data-act="follow" data-user="' + esc(a.username) + '">' + label + '</button></div>';
+      }).join('');
+    }
+    function fillFind(q) {
+      const list = state.accounts.filter(a => a.username !== me.username && !isExpired(a) && a.username.toLowerCase().includes(q.toLowerCase())).slice(0, 30);
+      document.getElementById('accFindList').innerHTML = socialRows(list, q ? 'Akun tidak ditemukan.' : 'Belum ada akun lain di perangkat ini.');
+    }
+    function toggleFollow(u) {
+      const t = findUser(u);
+      if (!t || t === me) return;
+      if (isFollowing(me, t.username)) me.following = me.following.filter(x => x.toLowerCase() !== t.username.toLowerCase());
+      else me.following.push(t.username);
+      saveState();
+      renderAccount();
+      if (currentPanel === 'account') renderPanel();
+    }
+    async function savePassword() {
+      const o = document.getElementById('accOldPass').value;
+      const n = document.getElementById('accNewPass').value;
+      if (n.length < 6) { showToast('Password baru minimal 6 karakter'); return; }
+      try {
+        if (await hashPassword(me.salt, o) !== me.hash) { showToast('Password lama salah'); return; }
+        const salt = randHex(16);
+        me.salt = salt;
+        me.hash = await hashPassword(salt, n);
+        saveState();
+        passOpen = false;
+        renderAccount();
+        showToast('Password berhasil diganti');
+      } catch (e) { showToast('Gagal mengganti password'); }
+    }
+    function saveBio() {
+      me.bio = document.getElementById('accBio').value.trim().slice(0, 120);
+      saveState();
+      showToast('Profil disimpan');
+    }
+    (function wireAccount() {
+      const body = document.getElementById('accountBody');
+      body.addEventListener('click', (e) => {
+        const t = e.target.closest('[data-act]');
+        if (!t || !me) return;
+        const act = t.dataset.act, v = t.dataset.v;
+        if (act === 'tab') { accTab = v; renderAccount(); }
+        else if (act === 'soc') { accTab = 'sosial'; socTab = v; renderAccount(); }
+        else if (act === 'passtoggle') { passOpen = !passOpen; renderAccount(); }
+        else if (act === 'passsave') savePassword();
+        else if (act === 'biosave') saveBio();
+        else if (act === 'addstatus') openStatusPage();
+        else if (act === 'follow') toggleFollow(t.dataset.user);
+      });
+      body.addEventListener('input', (e) => {
+        if (e.target.id === 'accFind' && me) fillFind(e.target.value.trim());
+      });
+    })();
+
+    // ---------- Global Chat (hapus pesan sendiri) ----------
+    function loadChat() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CHAT_KEY));
+        if (Array.isArray(c)) return c.filter(m => m && typeof m.id === 'string' && typeof m.user === 'string' && typeof m.text === 'string');
+      } catch (e) {}
+      return [
+        { id: 'seed1', user: 'Ryuichi', text: 'Selamat datang di Global Chat!', ts: 0, seed: true },
+        { id: 'seed2', user: 'Zal', text: 'Silakan ketik pesan di bawah.', ts: 0, seed: true }
+      ];
+    }
+    let chatMsgs = loadChat();
+    function saveChat() {
+      try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMsgs.slice(-200))); } catch (e) {}
+    }
+    function renderChat() {
+      const box = document.getElementById('chatPageMessages');
+      box.innerHTML = '';
+      chatMsgs.forEach(m => {
+        const own = !!me && !m.seed && m.user === me.username;
+        const b = document.createElement('div');
+        b.className = 'chat-bubble' + (own ? ' self' : '');
+        const name = document.createElement('b');
+        name.textContent = m.user + ': ';
+        const txt = document.createElement('span');
+        txt.textContent = m.text;
+        b.appendChild(name);
+        b.appendChild(txt);
+        if (own) {
+          const del = document.createElement('button');
+          del.className = 'bubble-del';
+          del.title = 'Hapus pesan';
+          del.setAttribute('aria-label', 'Hapus pesan');
+          del.dataset.id = m.id;
+          del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+          b.appendChild(del);
+        }
+        box.appendChild(b);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+    function openChatPage() {
+      if (!me) return;
+      renderChat();
+      openSub('chatPage');
+      setTimeout(() => chatPageInput.focus(), 350);
+    }
+    function closeChatPage() { closeSubPage('chatPage'); }
+    function openChatFromRail() { closeSidebars(); openChatPage(); }
+    function sendChatPage() {
+      if (!me) return;
+      const text = chatPageInput.value.trim();
+      if (!text) return;
+      chatMsgs.push({ id: newId('m_'), user: me.username, text: text.slice(0, 500), ts: Date.now() });
+      saveChat();
+      chatPageInput.value = '';
+      renderChat();
+    }
+    function deleteChat(id) {
+      const m = chatMsgs.find(x => x.id === id);
+      if (!m || m.seed || !me || m.user !== me.username) return;
+      chatMsgs = chatMsgs.filter(x => x.id !== id);
+      saveChat();
+      renderChat();
+    }
+    chatPageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatPage();
+    });
+    document.getElementById('chatPageMessages').addEventListener('click', (e) => {
+      const t = e.target.closest('.bubble-del');
+      if (t) deleteChat(t.dataset.id);
+    });
+
+    // ====================================================
+    // JADWAL SHOLAT (data: API MyQuran, sumber Kemenag RI)
+    // ====================================================
+    const PRAYER_API = 'https://api.myquran.com/v2/sholat';
+    const PRAYER_CITY_KEY = 'ryuichi_city_v1';
+    const MAIN_PRAYERS = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+    const PRAYER_ITEMS = [
+      ['imsak', 'Imsak', true], ['subuh', 'Subuh'], ['terbit', 'Terbit', true], ['dhuha', 'Dhuha', true],
+      ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']
+    ];
+    const PRAYER_LABEL = { subuh: 'Subuh', dzuhur: 'Dzuhur', ashar: 'Ashar', maghrib: 'Maghrib', isya: 'Isya' };
+
+    let city = loadCity();
+    let todayData = null, tomorrowData = null, todayKey = '';
+    let tomorrowLoading = false, prayerTimer = null, loadSeq = 0, searchSeq = 0, searchDebounce = null;
+    const jadwalCache = {};
+
+    function loadCity() {
+      try {
+        const c = JSON.parse(localStorage.getItem(PRAYER_CITY_KEY));
+        if (c && c.id && c.lokasi) return c;
+      } catch (e) {}
+      return null;
+    }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function ymd(d) { return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()); }
+    function toTitle(s) { return String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); }
+    function timeOn(day, hhmm) {
+      const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || '');
+      if (!m) return null;
+      const d = new Date(day);
+      d.setHours(+m[1], +m[2], 0, 0);
+      return d;
+    }
+
+    async function apiGet(path) {
+      const r = await fetch(PRAYER_API + path);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }
+    async function fetchJadwal(id, day) {
+      const key = id + '|' + ymd(day);
+      if (jadwalCache[key]) return jadwalCache[key];
+      const j = await apiGet('/jadwal/' + encodeURIComponent(id) + '/' + ymd(day));
+      if (!j || !j.status || !j.data || !j.data.jadwal) throw new Error('Data jadwal kosong');
+      jadwalCache[key] = j.data;
+      return j.data;
+    }
+    async function searchCities(q) {
+      const j = await apiGet('/kota/cari/' + encodeURIComponent(q));
+      return j && Array.isArray(j.data) ? j.data : [];
+    }
+
+    function setPrayerError(msg) {
+      const e = document.getElementById('prayerError');
+      if (!msg) { e.style.display = 'none'; e.textContent = ''; return; }
+      e.style.display = 'block';
+      e.innerHTML = esc(msg) + ' <a href="#" onclick="loadPrayer();return false;" style="color:#fff;text-decoration:underline;">Coba lagi</a>';
+    }
+
+    async function initPrayer() {
+      if (prayerTimer) return;
+      if (!city) {
+        document.getElementById('prayerCity').textContent = 'Memuat...';
+        try {
+          const found = await searchCities('bengkulu');
+          const pick = found.find(c => /kota\s+bengkulu/i.test(c.lokasi)) || found[0];
+          if (pick) {
+            city = { id: pick.id, lokasi: pick.lokasi };
+            localStorage.setItem(PRAYER_CITY_KEY, JSON.stringify(city));
+          }
+        } catch (e) {}
+      }
+      if (!city) {
+        document.getElementById('prayerCity').textContent = 'Pilih kota';
+        setPrayerError('Gagal memuat daftar kota.');
+        return;
+      }
+      loadPrayer();
+    }
+
+    async function loadPrayer() {
+      if (!city) { initPrayer(); return; }
+      const seq = ++loadSeq;
+      const now = new Date();
+      document.getElementById('prayerCity').textContent = toTitle(city.lokasi);
+      document.getElementById('prayerDate').textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      setPrayerError('');
+      todayData = null; tomorrowData = null; tomorrowLoading = false;
+      try {
+        const data = await fetchJadwal(city.id, now);
+        if (seq !== loadSeq) return;
+        todayData = data;
+        todayKey = ymd(now);
+        document.getElementById('prayerCity').textContent = toTitle(data.lokasi || city.lokasi);
+        renderPrayerGrid();
+        startPrayerTick();
+      } catch (e) {
+        if (seq !== loadSeq) return;
+        document.getElementById('nextPrayer').style.display = 'none';
+        document.getElementById('prayerGrid').innerHTML = '';
+        setPrayerError('Gagal memuat jadwal sholat. Periksa koneksi internet.');
+      }
+    }
+
+    function renderPrayerGrid(nextKey) {
+      if (!todayData) return;
+      document.getElementById('prayerGrid').innerHTML = PRAYER_ITEMS.map(([k, label, minor]) =>
+        '<div class="prayer-item' + (minor ? ' minor' : '') + (k === nextKey ? ' next' : '') + '">' +
+        '<small>' + label + '</small><b>' + esc(todayData.jadwal[k] || '--:--') + '</b></div>'
+      ).join('');
+    }
+
+    function startPrayerTick() {
+      stopPrayerTick();
+      prayerTick();
+      prayerTimer = setInterval(prayerTick, 1000);
+    }
+    function stopPrayerTick() {
+      if (prayerTimer) clearInterval(prayerTimer);
+      prayerTimer = null;
+    }
+    let lastNextKey = null;
+    function prayerTick() {
+      if (!todayData || !city) return;
+      const now = new Date();
+      if (ymd(now) !== todayKey) { loadPrayer(); return; }
+      let next = null;
+      for (const k of MAIN_PRAYERS) {
+        const t = timeOn(now, todayData.jadwal[k]);
+        if (t && t > now) { next = { k, t, tomorrow: false }; break; }
+      }
+      if (!next) {
+        if (tomorrowData) {
+          const d = new Date(now); d.setDate(d.getDate() + 1);
+          const t = timeOn(d, tomorrowData.jadwal.subuh);
+          if (t) next = { k: 'subuh', t, tomorrow: true };
+        } else if (!tomorrowLoading) {
+          tomorrowLoading = true;
+          const d = new Date(now); d.setDate(d.getDate() + 1);
+          const seq = loadSeq;
+          fetchJadwal(city.id, d).then(data => { if (seq === loadSeq) tomorrowData = data; })
+            .catch(() => {}).finally(() => { setTimeout(() => { if (seq === loadSeq) tomorrowLoading = false; }, 15000); });
+        }
+      }
+      const box = document.getElementById('nextPrayer');
+      if (!next) { box.style.display = 'none'; if (lastNextKey !== null) { lastNextKey = null; renderPrayerGrid(); } return; }
+      box.style.display = 'flex';
+      document.getElementById('nextPrayerName').textContent =
+        'Menuju ' + PRAYER_LABEL[next.k] + (next.tomorrow ? ' (besok)' : '');
+      const diff = Math.max(0, Math.floor((next.t - now) / 1000));
+      document.getElementById('nextPrayerCount').textContent =
+        pad2(Math.floor(diff / 3600)) + ':' + pad2(Math.floor(diff % 3600 / 60)) + ':' + pad2(diff % 60);
+      const key = next.tomorrow ? '' : next.k;
+      if (key !== lastNextKey) { lastNextKey = key; renderPrayerGrid(key); }
+    }
+
+    // ---------- Cari kota ----------
+    function openCitySheet() {
+      document.getElementById('cityWrap').classList.add('active');
+      const inp = document.getElementById('citySearch');
+      inp.value = '';
+      document.getElementById('cityResults').innerHTML = '<div class="empty-note">Ketik minimal 3 huruf.</div>';
+      setTimeout(() => inp.focus(), 300);
+    }
+    function closeCitySheet() {
+      document.getElementById('cityWrap').classList.remove('active');
+    }
+    async function runCitySearch(q) {
+      const box = document.getElementById('cityResults');
+      const seq = ++searchSeq;
+      box.innerHTML = '<div class="empty-note">Mencari...</div>';
+      try {
+        const list = await searchCities(q);
+        if (seq !== searchSeq) return;
+        box.innerHTML = '';
+        if (!list.length) { box.innerHTML = '<div class="empty-note">Kota tidak ditemukan.</div>'; return; }
+        list.slice(0, 40).forEach(c => {
+          const el = document.createElement('div');
+          el.className = 'city-item';
+          el.textContent = toTitle(c.lokasi);
+          el.addEventListener('click', () => pickCity(c));
+          box.appendChild(el);
+        });
+      } catch (e) {
+        if (seq !== searchSeq) return;
+        box.innerHTML = '<div class="empty-note">Gagal mencari. Periksa koneksi internet.</div>';
+      }
+    }
+    function pickCity(c) {
+      city = { id: c.id, lokasi: c.lokasi };
+      try { localStorage.setItem(PRAYER_CITY_KEY, JSON.stringify(city)); } catch (e) {}
+      closeCitySheet();
+      lastNextKey = null;
+      loadPrayer();
+    }
+    document.getElementById('citySearch').addEventListener('input', (e) => {
+      const q = e.target.value.trim();
+      clearTimeout(searchDebounce);
+      if (q.length < 3) {
+        searchSeq++;
+        document.getElementById('cityResults').innerHTML = '<div class="empty-note">Ketik minimal 3 huruf.</div>';
+        return;
+      }
+      searchDebounce = setTimeout(() => runCitySearch(q), 350);
+    });
+
+    // ---------- Init ----------
+    (function init() {
+      let u = null;
+      try { u = localStorage.getItem(SESSION_KEY); } catch (e) {}
+      const acc = u ? findUser(u) : null;
+      if (acc && !isExpired(acc)) { me = acc; enterApp(); }
+    })();
+
+    overlay.addEventListener('click', closeSidebars);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && me) {
+        closeSidebars();
+        closeAllPages();
+        closeCheckout();
+        closeCitySheet();
+      }
+    });
+  </script>
+
+</body>
+</html>

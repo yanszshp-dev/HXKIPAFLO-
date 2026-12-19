@@ -1,0 +1,6 @@
+{
+  "name": "HXKIPAFLO-X",
+  "description": "All-in-one Accessibility floating panel with floating browser, calculator, notes, AI coding assistant & GitHub Actions builder, screen crop/OCR/translate with speech, global chat, status feed, prayer times, and HTML admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

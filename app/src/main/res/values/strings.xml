@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">HXKIPAFLO-X</string>
+    <string name="accessibility_service_description">HXKIPAFLO-X menggunakan izin Aksesibilitas untuk menampilkan panel mengambang (browser, kalkulator, catatan, AI coding, translate &amp; crop layar), membaca teks layar untuk Auto Translate/penjaga keamanan, serta membantu perintah asisten pintar.</string>
+    <string name="login_subtitle">Masuk dengan akun yang dibuat developer</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_ai">AI Code</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_account">Akun</string>
+</resources>
